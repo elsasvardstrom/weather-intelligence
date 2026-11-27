@@ -1,0 +1,14 @@
+id	name	environment	lat	lon	elevation	file
+188850	Katterjåkk	Mountain & alpine	68.4202	18.1680	514.25	katterjakk_obs
+132170	Storlien–Storvallen	Mountain & alpine	63.2826	12.1218	583.12	storlien_obs
+112540	Idre Fjäll	Mountain & alpine	61.8897	12.8525	866.13	idre_obs
+163960	Haparanda	Coastal & archipelago	65.8237	24.1112	13.24	haparanda_obs
+81540	Nordkoster	Coastal & archipelago	58.8920	11.0038	33.36	nordkoster_obs
+78550	Fårösund	Coastal & archipelago	57.9165	18.9533	12.76	faro_obs
+99280	Svenska Högarna	Maritime outposts	59.4423	19.5022	11.81	svenskahogarna_obs
+81050	Måseskär	Maritime outposts	58.0937	11.3312	14.97	maseskar_obs
+71380	Vinga	Maritime outposts	57.6322	11.6048	18.21	vinga_obs
+97510	Uppsala	Urban	59.8471	17.6320	23.54	uppsala_obs2.0
+97200	Stockholm	Urban	59.3537	17.9513	14.00	sthlm_obs2.0
+71420	Göteborg	Urban	57.7156	11.9924	3.04	goteborg_obs
+52350	Malmö	Urban	55.5715	13.0708	19.76	malmo_obs

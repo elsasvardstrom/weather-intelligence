@@ -8,49 +8,63 @@ An interactive verification dashboard for Elsa Svärdström’s bachelor’s the
 - **Time Series** shows observed and forecast values, with UTC date filters, a chart range selector, individual series controls and CSV export.
 - **Statistical Analysis** covers paired Diebold–Mariano tests, absolute and squared loss, the thesis’s detectability threshold, and a downloadable audit.
 
+**[Open the live dashboard](https://elsasvardstrom.github.io/weather-intelligence/)** · [Read the bachelor’s thesis](Bachelor%27s%20Thesis.pdf) · [Download the verification CSV](dashboard/public/verification.csv)
+
+![Desktop overview with a station-level accuracy chart and a map of Sweden](docs/images/overview.png)
+
+| Forecast accuracy | Hourly time series |
+| --- | --- |
+| ![Wind speed accuracy on a desktop](docs/images/forecast-accuracy.png) | ![Hourly station forecasts and observations on mobile](docs/images/time-series-mobile.png) |
+
+## Research findings
+
+- **Temperature.** The thesis reports mean station MAE of **0.845 °C for SMHI** and **0.854 °C for Yr**. Performance differed markedly between stations.
+- **Wind speed.** The thesis reports mean station MAE of **1.587 m/s for SMHI** and **1.492 m/s for Yr**. Yr had lower MAE at each of the three mountain stations.
+- **Statistical evidence.** At the nominal 5% threshold, the thesis reports a significant difference in absolute loss at **2 of 13 stations for temperature** and **10 of 13 for wind speed**. The tests use unadjusted p-values. These results describe the selected stations and study period.
+
+The dashboard shows the results as printed in the thesis by default. Choose **Recomputed from archive** to explore the independently aligned and recalculated values.
+
+## Technical implementation
+
+React and TypeScript render the interface, Recharts handles the comparison charts and hourly series, and Leaflet renders the station map. Vite builds the static site for the `/weather-intelligence/` path. The browser loads precomputed JSON and applies filters locally. The GitHub Actions workflow tests the study data, type-checks the app, builds it and deploys `dashboard/dist` to GitHub Pages.
+
 ## Run locally
 
-Install Node.js 22.12 or newer. From the project folder, run:
+Install Node.js 22.12 or newer. From the repository root, run:
 
 ```sh
+cd dashboard
 npm ci
 npm test
 npm run dev
 ```
 
-Open the URL printed by Vite, including the `/examensarbete/` path. To test the production build, run `npm run build` and then `npm run preview`. The project uses React, TypeScript, Vite, Recharts and Leaflet. All study data are served as static files. The map requests basemap tiles from OpenStreetMap when connected to the internet.
+Open the URL printed by Vite, including the `/weather-intelligence/` path. To test the production build, run `npm run build` and then `npm run preview`. The project uses React, TypeScript, Vite, Recharts and Leaflet. All study data are served as static files. The map requests basemap tiles from OpenStreetMap when connected to the internet.
 
-## Publish with GitHub Pages
+## Repository structure
 
-The included workflow expects this app in a new `dashboard/` folder in the existing [elsasvardstrom/examensarbete](https://github.com/elsasvardstrom/examensarbete) repository. This keeps the original project alongside the app.
+| Path | Contents |
+| --- | --- |
+| `dashboard/` | Application, public study data, tests and reproduction scripts |
+| `data/` | Source datasets, archived analysis, and earlier collection snapshots |
+| `docs/images/` | Dashboard screenshots |
+| [Bachelor's Thesis.pdf](Bachelor%27s%20Thesis.pdf) | Original thesis |
+| `.github/workflows/weather-pages.yml` | GitHub Pages build and deployment |
 
-1. Clone or open your local copy of the existing repository. Copy this project's `src/`, `public/`, `scripts/`, `README.md`, `.gitignore`, `index.html`, `package.json`, `package-lock.json`, `tsconfig.json` and `vite.config.ts` into its `dashboard/` directory. Copy `.github/workflows/weather-pages.yml` to `.github/workflows/` at the **repository root**. Hidden files may require **Cmd + Shift + .** in Finder.
-2. Stage the dashboard and workflow. Check the staged file list, then commit and push to your branch, and merge it into `main` through GitHub. Use the following commands from the repository root to prepare the commit if you prefer a terminal.
-
-   ```sh
-   git switch -c weather-intelligence
-   git add dashboard .github/workflows/weather-pages.yml
-   git diff --cached --stat
-   git commit -m "Add Weather Intelligence dashboard"
-   git push -u origin weather-intelligence
-   ```
-
-3. In the GitHub repository, select **Settings → Pages → Build and deployment → Source → GitHub Actions**. If the merge occurred before this setting was enabled, open **Actions → Deploy Weather Intelligence to Pages → Run workflow** on `main`.
-4. When deployment succeeds, open the URL shown by the Pages workflow. The expected default URL is [elsasvardstrom.github.io/examensarbete/](https://elsasvardstrom.github.io/examensarbete/). If the repository name changes, update the base path in `vite.config.ts`.
-
-The workflow publishes only `dashboard/dist`. The dashboard's ignore file does not alter existing Git tracking. The public repository already lists a virtual environment and a SQLite cache. This delivery does not assess their contents or Git history. Review those separately before redistributing the repository or archive. [GitHub Pages documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+The original collection scripts remain at the repository root. The historical R analysis is preserved as `data/exarb_code.R`. It contains machine-specific paths from the study. The dashboard’s separate reproduction script runs from a fresh checkout.
 
 ## Data and reproducibility
 
-The supplied ZIP contains 17,831 entries including Git metadata, a Python environment, cache files, spreadsheets, analysis scripts and figures. Preparation used two consolidated forecast CSVs and 13 station observation CSVs. The source ZIP and PDF were read separately and left intact. This package includes derived study fields, the thesis table transcription and the reproduction script. It excludes the full ZIP, original PDF, intermediate data and collection code.
+The supplied ZIP contains 17,831 entries including Git metadata, a Python environment, cache files, spreadsheets, analysis scripts and figures. Preparation used two consolidated forecast CSVs and 13 station observation CSVs. The 15 input CSVs and the final R analysis were copied from the source archive. The original thesis PDF already in the repository matches the supplied PDF byte for byte. The source archive itself remains separate.
 
-- `public/study.json` contains 720 UTC timestamps, station metadata, paired series and results. Series triplets are ordered as observation, SMHI, MET Norway. Null values preserve data gaps.
-- `scripts/stations.tsv` and `scripts/thesis-results.tsv` transcribe metadata and station results from the thesis. Tables 1–10 are on PDF pages 25, 27–29 and 32–36. Station metadata come from Table 11 on PDF page 47.
-- `public/verification.csv` aligns printed and recomputed values by station and variable. The `.thesis` columns are printed values. The `.computed` columns are recalculations. A blank thesis MDE means the thesis did not tabulate it.
-- `scripts/prepare.R` rebuilds both static files with R packages `forecast`, `sandwich` and `jsonlite`. Point it at the extracted `weather-study/data` directory from the project root.
+- `dashboard/public/study.json` contains 720 UTC timestamps, station metadata, paired series and results. Series triplets are ordered as observation, SMHI, MET Norway. Null values preserve data gaps.
+- `dashboard/scripts/stations.tsv` and `dashboard/scripts/thesis-results.tsv` transcribe metadata and station results from the thesis. Tables 1–10 are on PDF pages 25, 27–29 and 32–36. Station metadata come from Table 11 on PDF page 47.
+- `dashboard/public/verification.csv` aligns printed and recomputed values by station and variable. The `.thesis` columns are printed values. The `.computed` columns are recalculations. A blank thesis MDE means the thesis did not tabulate it.
+- `dashboard/scripts/prepare.R` rebuilds both static files with R packages `forecast`, `sandwich` and `jsonlite`. Run it from the dashboard folder against the archived CSVs checked into `data/`.
 
 ```sh
-Rscript scripts/prepare.R /absolute/path/to/weather-study/data
+cd dashboard
+Rscript scripts/prepare.R ../data
 npm test
 ```
 
@@ -80,7 +94,7 @@ The archive’s direct floating-point calculation `abs(error) <= 2` reproduces a
 
 The recomputed DM test follows the archived calls to `forecast::dm.test`, with a two-sided test, h = 24, loss power 1 or 2, the default ACF estimator and the small-sample correction used by the package. The thesis text describes HAC variance estimation. The archived R applies Bartlett Newey–West with lag 23 separately to the MDE for absolute loss. MDE here means 1.96 times the HAC standard error, following the thesis convention. The observed loss difference is SMHI minus MET Norway. Negative values favour SMHI. The reproduction retains nominal p-values across stations and loss functions. A 30-day sample, station selection, possible dependence across stations, the missingness assumption and local exposure limit generalizability.
 
-## Source terms
+## Data attribution and licensing
 
 - **SMHI** forecasts and station observations were drawn from SMHI's forecast and open observation services. The dashboard credits SMHI and discloses that data were aligned, reformatted and analyzed. [SMHI Open Data terms, CC BY 4.0](https://www.smhi.se/data/om-smhis-data/villkor-for-anvandning)
 - **MET Norway** point forecasts came from the Locationforecast 2.0 API. This is an independent derived research display. The dashboard credits MET Norway. Yr identifies the forecast source as named in the thesis. No provider logos are included. [MET Weather API terms](https://api.met.no/doc/TermsOfService) · [Yr data policy](https://developer.yr.no/doc/License/)
